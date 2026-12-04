@@ -3,6 +3,7 @@ import os
 ENV = os.getenv("ENV", "development").lower()
 IS_PROD = ENV == "production"
 DEMO_MODE = os.getenv("DEMO_MODE", "true").lower() == "true"
+REQUIRE_EMAIL_VERIFICATION = os.getenv("REQUIRE_EMAIL_VERIFICATION", "true").lower() == "true"
 SEED_DEMO = os.getenv("SEED_DEMO", "false").lower() == "true"
 EMAIL_NOTIFICATIONS = os.getenv("EMAIL_NOTIFICATIONS", "true").lower() == "true"
 EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "console").lower()  # console | smtp

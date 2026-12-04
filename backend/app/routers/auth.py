@@ -6,7 +6,7 @@ from datetime import timedelta
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
-from ..config import LOGIN_RATE_LIMIT, IS_PROD, JWT_SECRET
+from ..config import LOGIN_RATE_LIMIT, IS_PROD, JWT_SECRET, REQUIRE_EMAIL_VERIFICATION
 from ..database import get_db
 from ..models import User, Wish, Contribution, Notification, EmailCode, utcnow
 from ..schemas import (RegisterIn, LoginIn, TokenOut, RefreshIn, UserOut, UserUpdate,
@@ -103,10 +103,15 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
     db.add(u)
     db.commit()
     db.refresh(u)
-    try:
-        _deliver(u, "verify", _issue_code(db, u, "verify"))
-    except HTTPException:
-        pass  # account is created; the user can request a new code from the dashboard
+    if not REQUIRE_EMAIL_VERIFICATION:
+        # Testing mode: accounts can act immediately. Turn this off once email works.
+        u.email_verified = True
+        db.commit()
+    else:
+        try:
+            _deliver(u, "verify", _issue_code(db, u, "verify"))
+        except HTTPException:
+            pass  # account is created; the user can request a new code from the dashboard
     return _tokens(u)
 
 

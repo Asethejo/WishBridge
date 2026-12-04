@@ -2,6 +2,7 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
+from .config import REQUIRE_EMAIL_VERIFICATION
 from .database import get_db
 from .models import User
 from .security import decode_payload
@@ -30,13 +31,13 @@ def current_user(user: User | None = Depends(optional_user)) -> User:
 
 
 def require_roles(*roles: str):
-    """Checks the role, then requires a verified email for everyone except administrators."""
+    """Checks the role, then (when enabled) requires a verified email for everyone except administrators."""
     def checker(user: User = Depends(current_user)) -> User:
         allowed = set(roles)
         has_role = user.role in allowed or (user.role == "both" and allowed & {"creator", "donor"})
         if not has_role:
             raise HTTPException(403, "You do not have permission for this action")
-        if not user.email_verified and user.role != "admin":
+        if REQUIRE_EMAIL_VERIFICATION and not user.email_verified and user.role != "admin":
             raise HTTPException(403, "Please verify your email address before continuing")
         return user
     return checker
