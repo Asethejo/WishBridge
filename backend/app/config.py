@@ -16,5 +16,8 @@ JWT_SECRET = os.getenv("JWT_SECRET", _DEFAULT_SECRET)
 if IS_PROD:
     if JWT_SECRET == _DEFAULT_SECRET or len(JWT_SECRET) < 32:
         raise RuntimeError("Production requires JWT_SECRET of at least 32 random characters.")
-    if EMAIL_PROVIDER != "smtp":
-        raise RuntimeError("Production requires EMAIL_PROVIDER=smtp so verification and reset emails are delivered.")
+    if REQUIRE_EMAIL_VERIFICATION and EMAIL_PROVIDER != "smtp":
+        raise RuntimeError(
+            "Production with email verification needs EMAIL_PROVIDER=smtp. "
+            "For testing without email, set REQUIRE_EMAIL_VERIFICATION=false."
+        )
