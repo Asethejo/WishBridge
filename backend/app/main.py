@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .config import SEED_DEMO, IS_PROD
+from .config import SEED_DEMO, IS_PROD, CORS_ORIGINS
 from .database import Base, engine
 from .bootstrap import ensure_admin
 from .routers import auth, wishes, contributions, admin, ai, misc, offers
@@ -26,7 +26,8 @@ app = FastAPI(
     description="Anonymous wish fulfilment platform. Contributions are simulated in development/demo mode.",
     lifespan=lifespan,
 )
-origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:8080").split(",") if o.strip()]
+
+origins = [o.strip() for o in CORS_ORIGINS.split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
